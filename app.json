@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "med-reminder",
+    "name": "MedReminder",
     "slug": "med-reminder",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -16,8 +16,17 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": ["RECEIVE_BOOT_COMPLETED", "VIBRATE", "SCHEDULE_EXACT_ALARM"]
     },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "color": "#4F46E5"
+        }
+      ]
+    ],
     "web": {
       "favicon": "./assets/favicon.png"
     }
