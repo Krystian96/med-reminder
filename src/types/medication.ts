@@ -17,4 +17,4 @@ export interface NewMedication {
   voiceReminder: boolean;
 }
 
-export type TabId = 'home' | 'medications' | 'add';
+export type TabId = 'home' | 'medications' | 'add' | 'profile' | 'settings';

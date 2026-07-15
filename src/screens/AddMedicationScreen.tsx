@@ -26,6 +26,7 @@ const timePresets = ['08:00', '12:00', '18:00', '20:00'];
 
 export function AddMedicationScreen({ onAdd }: AddMedicationScreenProps) {
   const [name, setName] = useState('');
+  const [quantity, setQuantity] = useState(''); // Nowa właściwość dla ilości leku
   const [dosage, setDosage] = useState('');
   const [time, setTime] = useState('08:00');
   const [voiceReminder, setVoiceReminder] = useState(true);
@@ -35,6 +36,7 @@ export function AddMedicationScreen({ onAdd }: AddMedicationScreenProps) {
   const validate = (): boolean => {
     const nextErrors: Record<string, string> = {};
     if (!name.trim()) nextErrors.name = 'Podaj nazwę leku';
+
     if (!dosage.trim()) nextErrors.dosage = 'Podaj dawkę';
     if (!isValidTime(time)) nextErrors.time = 'Format godziny: HH:MM (np. 08:30)';
 
@@ -47,9 +49,10 @@ export function AddMedicationScreen({ onAdd }: AddMedicationScreenProps) {
 
     setSaving(true);
     try {
-      await onAdd({ name: name.trim(), dosage: dosage.trim(), time: time.trim(), voiceReminder });
+      await onAdd({ name: name.trim(), quantity: quantity ? parseInt(quantity) : undefined, dosage: dosage.trim(), time: time.trim(), voiceReminder });
       setName('');
       setDosage('');
+      setQuantity('');
       setTime('08:00');
       setVoiceReminder(true);
       setErrors({});
@@ -82,7 +85,9 @@ export function AddMedicationScreen({ onAdd }: AddMedicationScreenProps) {
           showsVerticalScrollIndicator={false}
         >
           <FormInput
+
             label="Nazwa leku"
+            style={styles.input}
             placeholder="np. Metformina"
             value={name}
             onChangeText={setName}
@@ -94,6 +99,14 @@ export function AddMedicationScreen({ onAdd }: AddMedicationScreenProps) {
             value={dosage}
             onChangeText={setDosage}
             error={errors.dosage}
+          />
+          <FormInput
+            label="Ilość tabletek w opakowaniu"
+            placeholder="np. 30"
+            value={quantity}
+            onChangeText={setQuantity}
+            keyboardType="number-pad"
+            error={errors.quantity}
           />
 
           <Text style={styles.label}>Godzina przyjęcia</Text>
@@ -159,9 +172,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+
   },
   flex: {
     flex: 1,
+  },
+  input: {
+
   },
   scroll: {
     flex: 1,
@@ -170,6 +187,18 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
     paddingBottom: 24,
+    zIndex: 5,
+    backgroundColor: colors.surface,
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    shadowColor: colors.shadow,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 12,
+    elevation: 3,
   },
   label: {
     fontSize: 14,

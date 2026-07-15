@@ -12,6 +12,9 @@ const tabs: { id: TabId; label: string; icon: keyof typeof Ionicons.glyphMap }[]
   { id: 'home', label: 'Dziś', icon: 'today' },
   { id: 'medications', label: 'Leki', icon: 'medkit' },
   { id: 'add', label: 'Dodaj', icon: 'add-circle' },
+  { id: 'profile', label: 'Profil', icon: 'person' },
+  { id: 'settings', label: 'Ustawienia', icon: 'settings' },
+  
 ];
 
 export function TabBar({ activeTab, onTabChange }: TabBarProps) {
