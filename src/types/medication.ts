@@ -8,7 +8,6 @@ export interface Medication {
   status: MedicationStatus;
   voiceReminder: boolean;
   notificationId?: string;
-  quantity?: number; // Nowa właściwość dla ilości leku
 }
 
 export interface NewMedication {
@@ -16,8 +15,6 @@ export interface NewMedication {
   dosage: string;
   time: string;
   voiceReminder: boolean;
-  quantity?: number; // Nowa właściwość dla ilości leku
 }
 
-
-export type TabId = 'home' | 'medications' | 'add' | 'history';
+export type TabId = 'home' | 'medications' | 'add';

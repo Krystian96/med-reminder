@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#ffffff',
+    color: '#FFFFFF',
     letterSpacing: -0.5,
   },
   subtitle: {
