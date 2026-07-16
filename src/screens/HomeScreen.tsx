@@ -9,13 +9,17 @@ import { speakReminder } from '../services/voice';
 
 interface HomeScreenProps {
   medications: Medication[];
-  onMarkTaken: (id: string) => void;
+  onMarkTaken: (id: number) => void;
+  onAddStock: (id: number, amount: number) => void;
+//  onEdit: (medication: Medication) => void;
+//  onDelete: (id: number) => void;
 }
 
-export function HomeScreen({ medications, onMarkTaken }: HomeScreenProps) {
+export function HomeScreen({ medications, onMarkTaken, onAddStock }: HomeScreenProps) {
   const taken = medications.filter((m) => m.status === 'taken').length;
   const pending = medications.filter((m) => m.status === 'pending').length;
   const nextMed = medications.find((m) => m.status === 'pending');
+  const activeMedications = medications.filter((m) => m.active);
 
   return (
     <View style={styles.container}>
@@ -54,13 +58,15 @@ export function HomeScreen({ medications, onMarkTaken }: HomeScreenProps) {
         </View>
 
         <Text style={styles.sectionTitle}>Harmonogram na dziś</Text>
-        {medications.map((med) => (
+        {activeMedications.map((med) => (
           <MedicationCard
             key={med.id}
             medication={med}
             onMarkTaken={
               med.status === 'pending' ? () => onMarkTaken(med.id) : undefined
             }
+            onAddStock={onAddStock}
+           
           />
         ))}
       </ScrollView>
@@ -93,5 +99,5 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.text,
     marginBottom: 12,
-  },
+  }
 });

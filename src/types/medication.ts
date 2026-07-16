@@ -1,13 +1,16 @@
 export type MedicationStatus = 'pending' | 'taken' | 'missed';
 
 export interface Medication {
-  id: string;
+  id: number;
   name: string;
   dosage: string;
   time: string;
   status: MedicationStatus;
   voiceReminder: boolean;
   notificationId?: string;
+  quantity?: number;
+  doseQuantity?: number;
+  active: boolean;
 }
 
 export interface NewMedication {
@@ -15,6 +18,8 @@ export interface NewMedication {
   dosage: string;
   time: string;
   voiceReminder: boolean;
+  quantity?: number; 
+  doseQuantity?: number;
 }
 
 export type TabId = 'home' | 'medications' | 'add' | 'profile' | 'settings';

@@ -12,7 +12,7 @@ interface MedicationsScreenProps {
 export function MedicationsScreen({ medications }: MedicationsScreenProps) {
   return (
     <View style={styles.container}>
-      <Header title="Twoje leki" subtitle={`${medications.length} leków w harmonogramie`} />
+      <Header title="Twoje leki" subtitle={`${medications.length} leki w harmonogramie`} />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
