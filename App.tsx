@@ -12,42 +12,31 @@ import { speakReminder } from './src/services/voice';
 import { Medication, NewMedication, TabId } from './src/types/medication';
 import { colors } from './src/theme/colors';
 import { loadMedications, saveMedications } from './src/services/storage';
-
+import { checkWelcomeShown, saveWelcomeShown } from './src/services/storage';
+import { WelcomeScreen } from './src/screens/WelcomeScreen';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('home');
   const [medications, setMedications] = useState<Medication[]>([]);
+  const [showWelcome, setShowWelcome] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
 
     async function loadData() {
-
       const saved = await loadMedications();
-
       if (saved) {
-
         setMedications(saved);
-
       } else {
-
         setMedications(mockMedications);
-
         await saveMedications(mockMedications);
-
       }
-
     }
-
-
     loadData();
-
-
     requestNotificationPermissions();
-
-
     const subscription =
       Notifications.addNotificationReceivedListener(
         (notification) => {
-
           const data = notification.request.content.data;
 
 
@@ -75,6 +64,22 @@ export default function App() {
 
   }, []);
 
+  useEffect(() => {
+
+    async function start() {
+      AsyncStorage.clear();
+      const seen = await checkWelcomeShown();
+        console.log('seen =', seen);
+
+      if (!seen) {
+        console.log('showing welcome screen');
+        setShowWelcome(true);
+      }
+      setLoading(false);
+    }
+    start();
+  }, []);
+
   const handleMarkTaken = (id: number) => {
     setMedications((prev) =>
       prev.map((med) => {
@@ -96,7 +101,7 @@ export default function App() {
       )
     );
   };
-  
+
   useEffect(() => {
     if (medications.length > 0) {
       saveMedications(medications);
@@ -155,7 +160,19 @@ export default function App() {
       );
     }
   };
+  const handleWelcomeComplete = async () => {
+    await saveWelcomeShown();
+    setShowWelcome(false);
+  }
 
+  if (loading) {
+    return null;
+  }
+  if (showWelcome) {
+    console.log(showWelcome,loading);
+    return (<WelcomeScreen onStart={handleWelcomeComplete} />
+    );
+  }
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar style="light" />
@@ -171,7 +188,11 @@ export default function App() {
       </View>
     </SafeAreaView>
   );
+
+
 }
+
+
 
 const styles = StyleSheet.create({
   safe: {

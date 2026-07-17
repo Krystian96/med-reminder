@@ -43,7 +43,7 @@ const statusConfig = {
   }
 };
 
-export function MedicationCard({ medication, onMarkTaken, onAddStock, onEdit, onDelete }: MedicationCardProps) {
+export function MedicationCard({ medication, onMarkTaken, onAddStock }: MedicationCardProps) {
 
   const status = statusConfig[medication.status];
   const [expanded, setExpanded] = useState(false);
