@@ -1,11 +1,13 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
+import { useState } from 'react';
 
 interface Props {
     onStart: () => void;
 }
 
 export const WelcomeScreen = ({ onStart }: Props) => {
+    const [setupState, setSetupState] = useState<'profile' | 'pin' | null>(null);
     return (
         <View style={styles.container}>
             <Text style={styles.icon}>💊</Text>

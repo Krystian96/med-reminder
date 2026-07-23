@@ -11,20 +11,30 @@ import { requestNotificationPermissions, scheduleMedicationReminder } from './sr
 import { speakReminder } from './src/services/voice';
 import { Medication, NewMedication, TabId } from './src/types/medication';
 import { colors } from './src/theme/colors';
-import { loadMedications, saveMedications } from './src/services/storage';
+import { getProfile, loadMedications, loadProfile, saveMedications, saveProfile } from './src/services/storage';
 import { checkWelcomeShown, saveWelcomeShown } from './src/services/storage';
 import { WelcomeScreen } from './src/screens/WelcomeScreen';
+import { CreateProfileScreen } from './src/screens/CreateProfileScreen';
+import { Userprofil, SavedProfile } from './src/types/userprofil';
+import { CreatePinScreen } from './src/screens/PinSetUpScreen';
+import { SucessScreen } from './src/screens/SucessScreem';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('home');
   const [medications, setMedications] = useState<Medication[]>([]);
   const [showWelcome, setShowWelcome] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true)
+  const [profile, setProfile] = useState<SavedProfile | null>(null);
+  const [setupState, setSetUpState] = useState<'profile' | 'pin' | null>(null);
+  const [tempProfile, setTempProfile] = useState<Userprofil | null>(null);
+  const [showProfileCreated, setShowProfileCreated] = useState(false);
 
   useEffect(() => {
 
     async function loadData() {
       const saved = await loadMedications();
+
       if (saved) {
         setMedications(saved);
       } else {
@@ -65,15 +75,22 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-
     async function start() {
-      AsyncStorage.clear();
+      //AsyncStorage.clear(); //funkcja do testów
+      const savedProfile = await getProfile();
       const seen = await checkWelcomeShown();
-        console.log('seen =', seen);
-
       if (!seen) {
-        console.log('showing welcome screen');
+        // pierwszy start aplikacji
         setShowWelcome(true);
+      }
+      else if (!savedProfile) {
+        
+        // welcome był, ale profil nie istnieje
+        setSetUpState('profile');
+      }
+      else {
+        // użytkownik już istnieje
+        setProfile(savedProfile);
       }
       setLoading(false);
     }
@@ -163,16 +180,72 @@ export default function App() {
   const handleWelcomeComplete = async () => {
     await saveWelcomeShown();
     setShowWelcome(false);
+    setSetUpState('profile');
   }
 
   if (loading) {
     return null;
   }
+
+
   if (showWelcome) {
-    console.log(showWelcome,loading);
-    return (<WelcomeScreen onStart={handleWelcomeComplete} />
+
+    return (
+      <WelcomeScreen
+        onStart={handleWelcomeComplete}
+      />
     );
   }
+
+  if (setupState === 'profile') {
+
+    return (
+      <CreateProfileScreen
+        onNext={(profile) => {
+          setTempProfile(profile);
+          setSetUpState('pin');
+        }}
+      />
+    );
+  }
+
+
+  if (setupState === 'pin') {
+
+    return (
+      <CreatePinScreen
+        profile={tempProfile}
+        onFinish={async (pin) => {
+
+          if (!tempProfile) {
+            return;
+          }
+
+          const completeProfile = {
+            profile: tempProfile,
+            pin,
+            biometricEnabled: false
+          };
+
+          await saveProfile(completeProfile);
+
+          setProfile(completeProfile);
+          setTempProfile(null);
+          setSetUpState(null);
+          setShowProfileCreated(true);
+
+        }}
+      />
+    );
+  }
+  if (showProfileCreated && profile) {
+  return (
+    <SucessScreen
+      name={profile.profile.name}
+      onContinue={() => setShowProfileCreated(false)}
+    />
+  );
+}
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar style="light" />
