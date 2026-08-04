@@ -6,8 +6,8 @@ import {
     StyleSheet
 } from 'react-native';
 
-import { FormInput } from '../components/FormInput';
-import { colors } from '../theme/colors';
+import { FormInput } from '../../components/FormInput';
+import { colors } from '../../theme/colors';
 
 
 interface Props {

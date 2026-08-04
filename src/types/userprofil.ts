@@ -3,10 +3,9 @@ export interface Userprofil {
     surname?: string;
     birthday?: Date;
     gender?: 'male' | 'female' | 'other';
+    avatar?: string;
+    pin?: string;
+    email?: string,
+    biometricEnabled?: boolean;
 
-}
-export interface SavedProfile {
-    profile: Userprofil;
-    pin: string;
-    biometricEnabled: boolean;
 }

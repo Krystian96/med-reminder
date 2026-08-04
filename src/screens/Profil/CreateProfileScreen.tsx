@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
-import { FormInput } from '../components/FormInput';
-import { colors } from '../theme/colors';
-import { Header } from '../components/Header';
-import { Userprofil } from '../types/userprofil';
+import { Pressable, StyleSheet, Text, View, KeyboardAvoidingView, Platform, ScrollView, ActionSheetIOS, Alert } from 'react-native';
+import { FormInput } from '../../components/FormInput';
+import { colors } from '../../theme/colors';
+import { Header } from '../../components/Header';
+import { Userprofil } from '../../types/userprofil';
+import * as ImagePicker from 'expo-image-picker';
+import { Image } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 interface Props {
     onNext: (profile: Userprofil) => void;
@@ -12,10 +15,12 @@ interface Props {
 export const CreateProfileScreen = ({ onNext }: Props) => {
     const [name, setName] = useState('');
     const [surname, setSurname] = useState('');
+    const [email, setEmail] = useState('');
     const [birthday, setBirthday] = useState(new Date());
     const [gender, setGender] = useState<'male' | 'female'>('male');
     const [errors, setErrors] = useState({ name: '', surname: '', });
     const [showDatePicker, setShowDatePicker] = useState(false);
+    const [avatar, setAvatar] = useState<string>();
     useEffect(() => {
         const nextErrors = {
             name: '',
@@ -28,6 +33,13 @@ export const CreateProfileScreen = ({ onNext }: Props) => {
 
         if (!surname.trim()) {
             nextErrors.surname = 'Podaj nazwisko';
+        }
+        if (!validateEmail(email)) {
+            Alert.alert(
+                'Błąd',
+                'Podaj poprawny adres email'
+            );
+            return;
         }
 
         setErrors(nextErrors);
@@ -47,8 +59,10 @@ export const CreateProfileScreen = ({ onNext }: Props) => {
         onNext({
             name: name.trim(),
             surname: surname.trim(),
+            email: email.trim(),
             birthday,
-            gender
+            gender,
+            avatar
         });
 
     };
@@ -60,8 +74,117 @@ export const CreateProfileScreen = ({ onNext }: Props) => {
             setBirthday(selectedDate);
         }
     };
+    const pickImage = async () => {
 
+        if (Platform.OS === 'ios') {
 
+            ActionSheetIOS.showActionSheetWithOptions(
+                {
+                    options: [
+                        'Anuluj',
+                        'Zrób zdjęcie',
+                        'Wybierz z galerii',
+                        ...(avatar ? ['Usuń zdjęcie'] : [])
+                    ],
+                    cancelButtonIndex: 0,
+                    destructiveButtonIndex: avatar ? 3 : undefined,
+                },
+                async (buttonIndex) => {
+                    if (buttonIndex === 1) {
+                        takePhoto();
+                    }
+                    if (buttonIndex === 2) {
+                        chooseFromGallery();
+                    }
+                    if (avatar && buttonIndex === 3) {
+                        setAvatar(undefined);
+                    }
+                }
+            );
+
+        } else {
+
+            Alert.alert(
+                'Zdjęcie profilowe',
+                'Wybierz opcję',
+                [
+                    {
+                        text: 'Aparat',
+                        onPress: takePhoto
+                    },
+                    {
+                        text: 'Galeria',
+                        onPress: chooseFromGallery
+                    },
+                    ...(avatar
+                        ? [{
+                            text: 'Usuń zdjęcie',
+                            style: 'destructive' as const,
+                            onPress: () => setAvatar(undefined)
+                        }]
+                        : []),
+                    {
+                        text: 'Anuluj',
+                        style: 'cancel'
+                    }
+                ]
+            );
+        }
+    };
+
+    const takePhoto = async () => {
+        const permission =
+            await ImagePicker.requestCameraPermissionsAsync();
+
+        if (!permission.granted) {
+            Alert.alert(
+                'Brak uprawnień',
+                'Aplikacja potrzebuje dostępu do aparatu.'
+            );
+            return;
+        }
+
+        const result =
+            await ImagePicker.launchCameraAsync({
+                allowsEditing: true,
+                aspect: [1, 1],
+                quality: 1,
+            });
+
+        if (!result.canceled) {
+            setAvatar(result.assets[0].uri);
+        }
+    };
+    const chooseFromGallery = async () => {
+
+        const permission =
+            await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!permission.granted) {
+            Alert.alert(
+                'Brak uprawnień',
+                'Aplikacja potrzebuje dostępu do galerii.'
+            );
+
+            return;
+        }
+
+        const result =
+            await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ['images'],
+                allowsEditing: true,
+                aspect: [1, 1],
+                quality: 1
+            });
+
+        if (!result.canceled) {
+            setAvatar(result.assets[0].uri);
+        }
+    };
+
+    const validateEmail = (email: string) => {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+            .test(email);
+    };
 
     return (
         <KeyboardAvoidingView
@@ -77,12 +200,38 @@ export const CreateProfileScreen = ({ onNext }: Props) => {
                     subtitle="Podstawowe informacje" />
 
                 <View style={styles.content}>
-                    <Text style={styles.icon}>👤</Text>
+                    <Pressable
+                        style={styles.avatarContainer}
+                        onPress={pickImage}
+                    >
+                        {
+                            avatar ? (
+                                <Image
+                                    source={{ uri: avatar }}
+                                    style={styles.avatar}
+                                />
+                            ) : (
+                                <View style={styles.avatarPlaceholder}>
+                                    <Ionicons
+                                        name="person"
+                                        size={70}
+                                        color="#999"
+                                    />
+                                </View>
+                            )
+                        }
+                        <View style={styles.cameraButton}>
+                            <Ionicons
+                                name="camera"
+                                size={20}
+                                color="#fff"
+                            />
+                        </View>
+                    </Pressable>
+
                     <Text style={styles.title}>Powiedz nam coś o sobie?</Text>
                     <View style={styles.progressContainer}>
-
                         <View style={styles.progressBackground}>
-
                             <View
                                 style={[
                                     styles.progressFill,
@@ -97,8 +246,8 @@ export const CreateProfileScreen = ({ onNext }: Props) => {
                         <Text style={styles.progressText}>
                             Krok 1 z 2
                         </Text>
-
                     </View>
+
                     <FormInput
                         label="Imię"
                         value={name}
@@ -115,6 +264,15 @@ export const CreateProfileScreen = ({ onNext }: Props) => {
                         error={errors.surname}
 
                     />
+
+                    <FormInput
+                        label="Adres email"
+                        value={email}
+                        onChangeText={setEmail}
+                        placeholder="np. adam@gmail.com"
+                        keyboardType="email-address"
+                    />
+
                     <Text style={styles.label}>
                         Data urodzenia
                     </Text>
@@ -240,7 +398,7 @@ const styles = StyleSheet.create({
         gap: 15,
         marginTop: 10,
     },
-    
+
     dateButton: {
         marginTop: 8,
         borderWidth: 1,
@@ -300,5 +458,39 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         color: colors.textSecondary,
         fontWeight: '600'
+    },
+
+    avatarContainer: {
+        alignSelf: 'center',
+        marginVertical: 20,
+    },
+
+    avatar: {
+        width: 140,
+        height: 140,
+        borderRadius: 70,
+    },
+
+    avatarPlaceholder: {
+        width: 140,
+        height: 140,
+        borderRadius: 70,
+        backgroundColor: '#ECECEC',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+
+    cameraButton: {
+        position: 'absolute',
+        right: 5,
+        bottom: 5,
+        width: 42,
+        height: 42,
+        borderRadius: 21,
+        backgroundColor: colors.primary,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 3,
+        borderColor: '#fff',
     },
 });

@@ -42,6 +42,7 @@ export function AddMedicationScreen({ onAdd }: AddMedicationScreenProps) {
     if (!isValidTime(time)) nextErrors.time = 'Format godziny: HH:MM (np. 08:30)';
     if (quantity && Number(quantity) < 0) {
       nextErrors.quantity = 'Ilość tabletek musi być liczbą dodatnią';
+      
     }
     if (doseQuantity && Number(doseQuantity) < 0) {
       nextErrors.doseQuantity = 'Ilość tabletek jest wymagana (zobacz opokowanie)';
